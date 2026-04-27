@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# This script displays DNS record information for subdomains using dig and awk
+
+domain=$1
+subdomain=$2
+
+get_info() {
+    sub=$1
+    dig "$sub.$domain" | awk '/ANSWER SECTION:/ {getline; print}' | \
+    awk '{print "The subdomain '"$sub"' is a " $4 " record and points to " $5}'
+}
+
+if [ -n "$subdomain" ]; then
+    get_info "$subdomain"
+else
+    get_info "www"
+    get_info "lb-01"
+    get_info "web-01"
+    get_info "web-02"
+fi
